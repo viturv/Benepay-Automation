@@ -1,0 +1,530 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\playwright.config.ts",
+    "rootDir": "C:/Users/Kevadiya Viturv/Desktop/Payouts/Benepay-Automation/tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Kevadiya Viturv/Desktop/Payouts/Benepay-Automation/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chrome-persistent",
+        "name": "chrome-persistent",
+        "testDir": "C:/Users/Kevadiya Viturv/Desktop/Payouts/Benepay-Automation/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "html",
+        {
+          "open": "never",
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "ApprovalsPage\\ApproveInvoice.spec.ts",
+      "file": "ApprovalsPage/ApproveInvoice.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "approve invoice",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome-persistent",
+              "projectName": "chrome-persistent",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 30102,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\ApprovalsPage\\ApproveInvoice.spec.ts",
+                        "column": 29,
+                        "line": 36
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('tab', { name: /^Approved$/i })\nExpected: visible\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 30000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('tab', { name: /^Approved$/i })\u001b[22m\n\n\n  34 |   const approvedTab = page.getByRole('tab', { name: /^Approved$/i });\n  35 |\n> 36 |   await expect(approvedTab).toBeVisible({ timeout: 30_000 });\n     |                             ^\n  37 |\n  38 |   await expect(approvedTab).toHaveAttribute('aria-selected', 'true', {\n  39 |     timeout: 30_000,\n    at expectApprovedTab (C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\ApprovalsPage\\ApproveInvoice.spec.ts:36:29)\n    at C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\ApprovalsPage\\ApproveInvoice.spec.ts:28:9"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T06:58:29.922Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\test-results\\ApprovalsPage-ApproveInvoice-approve-invoice-chrome-persistent\\error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c1281a74eba81f9e788c-9234bacaecd8121a407d",
+          "file": "ApprovalsPage/ApproveInvoice.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "InvoicesPage\\CreateInvoice\\CreateInvoice.spec.ts",
+      "file": "InvoicesPage/CreateInvoice/CreateInvoice.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CreatingInvoice",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome-persistent",
+              "projectName": "chrome-persistent",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 30067,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\InvoicesPage\\CreateInvoice\\CreateInvoice.spec.ts",
+                        "column": 55,
+                        "line": 41
+                      },
+                      "message": "Error: locator.waitFor: Test timeout of 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Refresh' }) to be visible\u001b[22m\n\n\n  39 |\n  40 |   // Wait for success and refresh\n> 41 |   await page.getByRole('button', { name: 'Refresh' }).waitFor({ state: 'visible', timeout: 30_000 });\n     |                                                       ^\n  42 |   await page.getByRole('button', { name: 'Refresh' }).click();\n  43 | });\n    at C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\InvoicesPage\\CreateInvoice\\CreateInvoice.spec.ts:41:55"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T06:59:02.311Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\test-results\\InvoicesPage-CreateInvoice-CreateInvoice-CreatingInvoice-chrome-persistent\\error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "b32f9f1f1a1f7622e882-10949e11dac498c322a1",
+          "file": "InvoicesPage/CreateInvoice/CreateInvoice.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "InvoicesPage\\CreateInvoice\\GbUnderscoreValidation.spec.ts",
+      "file": "InvoicesPage/CreateInvoice/GbUnderscoreValidation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "rejects underscore in GBP invoice number for GB supplier bank account",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome-persistent",
+              "projectName": "chrome-persistent",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 30062,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\InvoicesPage\\CreateInvoice\\GbUnderscoreValidation.spec.ts",
+                        "column": 38,
+                        "line": 35
+                      },
+                      "message": "Error: page.waitForResponse: Test timeout of 30000ms exceeded.\n\n  33 |   await page.getByRole('option', { name: 'ZERORATEDINPUT' }).click();\n  34 |\n> 35 |   const submitResponsePromise = page.waitForResponse(\n     |                                      ^\n  36 |     (res) => res.url().includes('/invoices') && res.request().method() === 'POST',\n  37 |     { timeout: 30_000 }\n  38 |   );\n    at C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\InvoicesPage\\CreateInvoice\\GbUnderscoreValidation.spec.ts:35:38"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T06:59:34.557Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\test-results\\InvoicesPage-CreateInvoice-3c79a-or-GB-supplier-bank-account-chrome-persistent\\error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "46130abf47aa6b7ccd2c-55f7705cec673ee218b8",
+          "file": "InvoicesPage/CreateInvoice/GbUnderscoreValidation.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "InvoicesPage\\CreateInvoice\\GlCodeOnCurrencyChange.spec.ts",
+      "file": "InvoicesPage/CreateInvoice/GlCodeOnCurrencyChange.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "re-fetches GL code suggestions when invoice currency changes",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome-persistent",
+              "projectName": "chrome-persistent",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3997,
+                  "error": {
+                    "message": "Error: Expected at least one supplier with a bank account\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                    "stack": "Error: Expected at least one supplier with a bank account\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\InvoicesPage\\CreateInvoice\\GlCodeOnCurrencyChange.spec.ts:32:78",
+                    "location": {
+                      "file": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\InvoicesPage\\CreateInvoice\\GlCodeOnCurrencyChange.spec.ts",
+                      "column": 78,
+                      "line": 32
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 30 |\u001b[39m   }\n \u001b[90m 31 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 32 |\u001b[39m   expect(foundAccount\u001b[33m,\u001b[39m \u001b[32m'Expected at least one supplier with a bank account'\u001b[39m)\u001b[33m.\u001b[39mtoBeTruthy()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 33 |\u001b[39m\n \u001b[90m 34 |\u001b[39m   \u001b[90m// Listen for GL code suggestions API call triggered by currency change\u001b[39m\n \u001b[90m 35 |\u001b[39m   \u001b[36mconst\u001b[39m glSuggestionsPromise \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mwaitForResponse(\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\InvoicesPage\\CreateInvoice\\GlCodeOnCurrencyChange.spec.ts",
+                        "column": 78,
+                        "line": 32
+                      },
+                      "message": "Error: Expected at least one supplier with a bank account\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n  30 |   }\n  31 |\n> 32 |   expect(foundAccount, 'Expected at least one supplier with a bank account').toBeTruthy();\n     |                                                                              ^\n  33 |\n  34 |   // Listen for GL code suggestions API call triggered by currency change\n  35 |   const glSuggestionsPromise = page.waitForResponse(\n    at C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\InvoicesPage\\CreateInvoice\\GlCodeOnCurrencyChange.spec.ts:32:78"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T07:00:06.932Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\test-results\\InvoicesPage-CreateInvoice-af077-en-invoice-currency-changes-chrome-persistent\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\InvoicesPage\\CreateInvoice\\GlCodeOnCurrencyChange.spec.ts",
+                    "column": 78,
+                    "line": 32
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "0013b28b3b47755d6478-c747439e7520cafffade",
+          "file": "InvoicesPage/CreateInvoice/GlCodeOnCurrencyChange.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "PaymentsPage\\BulkPayments\\International\\IsoBulkFile.spec.ts",
+      "file": "PaymentsPage/BulkPayments/International/IsoBulkFile.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "upload bulk payment file",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome-persistent",
+              "projectName": "chrome-persistent",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 90080,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\PaymentsPage\\BulkPayments\\International\\IsoBulkFile.spec.ts",
+                        "column": 57,
+                        "line": 29
+                      },
+                      "message": "Error: locator.click: Test timeout of 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('International ISO 20022 (XML)')\u001b[22m\n\n\n  27 |\n  28 |   await page.getByRole('combobox').filter({ hasText: 'Select file format...' }).click();\n> 29 |   await page.getByText('International ISO 20022 (XML)').click();\n     |                                                         ^\n  30 |\n  31 |   await page.getByRole('combobox').filter({ hasText: 'Select debit account...' }).click();\n  32 |   await page.getByText('benepay - GBP').click();\n    at C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\PaymentsPage\\BulkPayments\\International\\IsoBulkFile.spec.ts:29:57"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T07:00:13.246Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\test-results\\PaymentsPage-BulkPayments--42bfb-le-upload-bulk-payment-file-chrome-persistent\\error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "47f4ff2836afdee5d45f-18f5f366c91adf0b42e3",
+          "file": "PaymentsPage/BulkPayments/International/IsoBulkFile.spec.ts",
+          "line": 19,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "PaymentsPage\\BulkPayments\\International\\IsoSubmitFromDraft.spec.ts",
+      "file": "PaymentsPage/BulkPayments/International/IsoSubmitFromDraft.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Submit Bulk File From Draft",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome-persistent",
+              "projectName": "chrome-persistent",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 90111,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\PaymentsPage\\BulkPayments\\International\\IsoSubmitFromDraft.spec.ts",
+                        "column": 69,
+                        "line": 11
+                      },
+                      "message": "Error: locator.click: Test timeout of 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('combobox').filter({ hasText: 'All Types' })\u001b[22m\n\n\n   9 |   await page.getByRole('tab', { name: 'Bulk Payments' }).click();\n  10 |\n> 11 |   await page.getByRole('combobox').filter({ hasText: 'All Types' }).click();\n     |                                                                     ^\n  12 |   await page.locator('span').filter({ hasText: 'International ISO' }).click();\n  13 |\n  14 |   await page.getByRole('combobox').filter({ hasText: 'Filter by status' }).click();\n    at C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\PaymentsPage\\BulkPayments\\International\\IsoSubmitFromDraft.spec.ts:11:69"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T07:01:45.617Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\test-results\\PaymentsPage-BulkPayments--67013-Submit-Bulk-File-From-Draft-chrome-persistent\\error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c07134353d91ce3bfeda-2fb4f4e60cfd14dd8410",
+          "file": "PaymentsPage/BulkPayments/International/IsoSubmitFromDraft.spec.ts",
+          "line": 7,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "PaymentsPage\\SinglePayments\\SinglePaymentDuplicateWarning.spec.ts",
+      "file": "PaymentsPage/SinglePayments/SinglePaymentDuplicateWarning.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "shows duplicate payment warning dialog and allows proceeding anyway on single payment submit",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome-persistent",
+              "projectName": "chrome-persistent",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 90066,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\PaymentsPage\\SinglePayments\\SinglePaymentDuplicateWarning.spec.ts",
+                        "column": 69,
+                        "line": 11
+                      },
+                      "message": "Error: locator.click: Test timeout of 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Create Quick Payment/i })\u001b[22m\n\n\n   9 |   await page.goto(`${BASE_URL}/payments`);\n  10 |\n> 11 |   await page.getByRole('button', { name: /Create Quick Payment/i }).click();\n     |                                                                     ^\n  12 |   await page.getByRole('menuitem', { name: /Pay Someone/i }).click();\n  13 |\n  14 |   const formDialog = page.getByRole('dialog', { name: /New single payment/i });\n    at C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\tests\\PaymentsPage\\SinglePayments\\SinglePaymentDuplicateWarning.spec.ts:11:69"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T07:03:19.324Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Kevadiya Viturv\\Desktop\\Payouts\\Benepay-Automation\\test-results\\PaymentsPage-SinglePayment-fd539-ay-on-single-payment-submit-chrome-persistent\\error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "385699476015deb5b227-2c83556ef894177a87ca",
+          "file": "PaymentsPage/SinglePayments/SinglePaymentDuplicateWarning.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T06:58:28.035Z",
+    "duration": 382314.085,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 7,
+    "flaky": 0
+  }
+}

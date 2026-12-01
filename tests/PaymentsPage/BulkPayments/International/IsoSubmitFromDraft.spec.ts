@@ -5,7 +5,8 @@ import { BASE_URL } from '../../../utils/config.js';
 test.setTimeout(90_000);
 
 test('Submit Bulk File From Draft', async ({ page }) => {
-  await page.goto(`${BASE_URL}/bulk-payments`);
+  await page.goto(`${BASE_URL}/payments`);
+  await page.getByRole('tab', { name: 'Bulk Payments' }).click();
 
   await page.getByRole('combobox').filter({ hasText: 'All Types' }).click();
   await page.locator('span').filter({ hasText: 'International ISO' }).click();
@@ -32,10 +33,17 @@ test('Submit Bulk File From Draft', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Proceed' }).click();
 
+  const duplicateDialog = page.getByRole('dialog', { name: /Potential Duplicate Payment Detected/i });
+  const successMessage = page.getByText(/Validation Passed|Validation Successful|Success|Submitted successfully/i).last();
+
+  await expect(duplicateDialog.or(successMessage)).toBeVisible({ timeout: 30_000 });
+
+  if (await duplicateDialog.isVisible()) {
+    await duplicateDialog.getByRole('button', { name: 'Proceed Anyway' }).click();
+  }
+
   // After proceed, check success/validation status
-  await expect(
-    page.getByText(/Validation Passed|Validation Successful|Success|Submitted successfully/i).last()
-  ).toBeVisible({
+  await expect(successMessage).toBeVisible({
     timeout: 30_000,
   });
 });

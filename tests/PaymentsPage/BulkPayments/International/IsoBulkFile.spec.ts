@@ -17,14 +17,15 @@ const submissionSuccessPattern =
   /Bulk payment file with \d+ valid payment\(s\) has been submitted for approval/i;
 
 test('upload bulk payment file', async ({ page }) => {
-  await page.goto(`${BASE_URL}/bulk-payments`);
+  await page.goto(`${BASE_URL}/payments`);
+  await page.getByRole('tab', { name: 'Bulk Payments' }).click();
 
   await page.getByRole('button', { name: 'Upload File' }).click();
 
   await page.getByRole('combobox').filter({ hasText: 'Select client...' }).click();
   await page.getByRole('option', { name: 'GreenLife Hospitals' }).click();
 
-  await page.getByRole('combobox', { name: 'Select File Format *' }).click();
+  await page.getByRole('combobox').filter({ hasText: 'Select file format...' }).click();
   await page.getByText('International ISO 20022 (XML)').click();
 
   await page.getByRole('combobox').filter({ hasText: 'Select debit account...' }).click();
@@ -57,7 +58,15 @@ test('upload bulk payment file', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Proceed' }).click();
 
+  const duplicateDialog = page.getByRole('dialog', { name: /Potential Duplicate Payment Detected/i });
   const submissionMessage = page.getByText(submissionSuccessPattern);
+
+  await expect(duplicateDialog.or(submissionMessage)).toBeVisible({ timeout: 30_000 });
+
+  if (await duplicateDialog.isVisible()) {
+    await duplicateDialog.getByRole('button', { name: 'Proceed Anyway' }).click();
+  }
+
   await expect(submissionMessage).toBeVisible({ timeout: 30_000 });
 
   console.log(`Bulk payment submission message: ${await submissionMessage.innerText()}`);

@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { BASE_URL } from './config.js';
 
 export async function approvePendingInvoice(page: Page): Promise<void> {
-  await approvePendingApprovalSection(page, /^Invoice\s*\(\d+\)$/i);
+  await approvePendingApprovalSection(page, /^Invoice(?:\s*\(\d+\))?$/i);
 }
 
 export async function approvePendingSupplier(page: Page): Promise<void> {
@@ -18,7 +18,7 @@ export async function approvePendingPaymentBatch(page: Page): Promise<void> {
 }
 
 export async function approvePendingBulkPayment(page: Page): Promise<void> {
-  await approvePendingApprovalSection(page, /^Bulk Payment\s*\(\d+\)$/i);
+  await approvePendingApprovalSection(page, /^Bulk Payment(?:\s*\(\d+\))?$/i);
 }
 
 

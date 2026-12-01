@@ -9,7 +9,7 @@ test('approve invoice', async ({ page }) => {
     page.getByRole('heading', { name: /Approval Management/i })
   ).toBeVisible({ timeout: 30_000 });
 
-  const invoiceSection = getApprovalSection(page, /Invoice\s*\(\d+\)/i);
+  const invoiceSection = getApprovalSection(page, /^Invoice(?:\s*\(\d+\))?$/i);
 
   const pendingInvoiceRow = invoiceSection
     .locator('tbody tr')
@@ -27,7 +27,7 @@ test('approve invoice', async ({ page }) => {
 
   await expectApprovedTab(page);
 
-  await page.getByRole('button', { name: 'Refresh' }).click();
+  await page.getByRole('button', { name: /^Refresh( Invoice)?$/i }).click();
 });
 
 async function expectApprovedTab(page: Page): Promise<void> {
