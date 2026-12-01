@@ -68,6 +68,25 @@ export const APPROVER_ACTIVE_CREDENTIALS =
     ENVIRONMENT as keyof typeof APPROVER_CREDENTIALS
   ];
 
+// APPROVER 2 CREDENTIALS
+export const APPROVER2_CREDENTIALS = {
+  DEV: {
+    username: process.env.DEV_APPROVER2_USERNAME || '',
+    password: process.env.DEV_APPROVER2_PASSWORD || '',
+  },
+
+  UAT: {
+    username: process.env.UAT_APPROVER2_USERNAME || '',
+    password: process.env.UAT_APPROVER2_PASSWORD || '',
+  },
+};
+
+// ACTIVE APPROVER 2
+export const APPROVER2_ACTIVE_CREDENTIALS =
+  APPROVER2_CREDENTIALS[
+    ENVIRONMENT as keyof typeof APPROVER2_CREDENTIALS
+  ];
+
 // MFA
 export const MFA = {
   admin: process.env.ADMIN_MFA_SECRET!,

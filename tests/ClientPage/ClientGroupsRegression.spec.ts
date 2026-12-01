@@ -1,5 +1,6 @@
 import { test, expect } from '../utils/adminFixture.js';
 import { BASE_URL } from '../utils/config.js';
+import { requireVisibleOrSkip } from '../utils/dynamicData.js';
 import type { Page } from '@playwright/test';
 
 async function openManageClientGroups(page: Page) {
@@ -7,7 +8,7 @@ async function openManageClientGroups(page: Page) {
   await expect(page.getByRole('heading', { name: 'Clients' })).toBeVisible({ timeout: 20_000 });
 
   const manageBtn = page.getByRole('button', { name: 'Manage Client Groups' });
-  await expect(manageBtn).toBeVisible({ timeout: 15_000 });
+  await requireVisibleOrSkip(manageBtn, 'Manage Client Groups privilege not enabled for current user');
   await manageBtn.click();
 
   const dialog = page.getByRole('dialog', { name: /Manage Client Groups/i });

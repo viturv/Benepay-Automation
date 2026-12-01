@@ -1,5 +1,6 @@
 import { test, expect } from '../../utils/adminFixture.js';
-import { BASE_URL, CLIENT } from '../../utils/config.js';
+import { BASE_URL } from '../../utils/config.js';
+import { selectDynamicOption } from '../../utils/dynamicData.js';
 import path from 'path';
 import fs from 'fs';
 import type { Page } from '@playwright/test';
@@ -42,12 +43,9 @@ test.describe('Bulk Payments Regression (PAY-BULK-001 - PAY-BULK-066)', () => {
     const submitUpload = modal.getByRole('button', { name: 'Upload File' });
     await expect(submitUpload).toBeDisabled();
 
-    // Select Client & CSV Format, attach invalid .txt file
-    await modal.getByRole('combobox').filter({ hasText: /Select client/i }).click();
-    await page.getByRole('option', { name: CLIENT }).click();
-
-    await modal.getByRole('combobox').filter({ hasText: /Select file format/i }).click();
-    await page.getByRole('option').first().click();
+    // Select first available Client & File Format dynamically, attach invalid .txt file
+    await selectDynamicOption(page, modal.getByRole('combobox').filter({ hasText: /Select client/i }));
+    await selectDynamicOption(page, modal.getByRole('combobox').filter({ hasText: /Select file format/i }));
 
     const tmpTxt = path.resolve('test-results', `bad-bulk-${Date.now()}.txt`);
     fs.mkdirSync(path.dirname(tmpTxt), { recursive: true });

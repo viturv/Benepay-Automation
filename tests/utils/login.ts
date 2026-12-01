@@ -102,17 +102,21 @@ export async function login(page: Page) {
 
   await page.getByRole('button', { name: 'Sign in' }).click();
 
-  // if (ENVIRONMENT === 'UAT') {
-  //   await page.getByRole('textbox', { name: 'Code *' }).waitFor();
+  const changePwdHeading = page.getByRole('heading', { name: 'Change Password' });
+  const dashboardUrlPromise = page.waitForURL(/\/(client-debtors|user-profile|approvals|insights)/, { timeout: 30_000 });
+  const changePwdPromise = changePwdHeading.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => null);
 
-  //   const otp = generateOTP(MFA.APPROVER);
-  //   await page.getByRole('textbox', { name: 'Code *' }).fill(otp);
+  await Promise.race([dashboardUrlPromise, changePwdPromise]);
 
-  //   await page.getByRole('button', { name: 'Confirm' }).click();
-  // }
+  if (await changePwdHeading.isVisible().catch(() => false)) {
+    await page.getByPlaceholder('Enter your Password').fill(APPROVER_ACTIVE_CREDENTIALS.password);
+    await page.getByPlaceholder('Please confirm your Password').fill(APPROVER_ACTIVE_CREDENTIALS.password);
+    await page.getByRole('button', { name: 'Change Password' }).click();
+    await page.waitForURL(/\/(client-debtors|user-profile|approvals|insights)/, { timeout: 30_000 });
+  }
 
   // WAIT FOR DASHBOARD
-  await page.waitForURL('**/client-debtors');
+  await page.waitForURL(/\/(client-debtors|user-profile|approvals|insights)/, { timeout: 30_000 });
 
   // Wait for approver tokens in sessionStorage
   await page.waitForFunction(() => {

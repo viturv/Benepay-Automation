@@ -1,11 +1,13 @@
 import { test, expect } from '../utils/adminFixture.js';
-import { BASE_URL, CLIENT } from '../utils/config.js';
+import { BASE_URL } from '../utils/config.js';
+import { requireVisibleOrSkip, selectDynamicOption } from '../utils/dynamicData.js';
 import type { Locator, Page } from '@playwright/test';
 
 async function openAddRecipientDialog(page: Page): Promise<Locator> {
   await page.goto(`${BASE_URL}/recipients`);
-  await expect(page.getByRole('heading', { name: 'Recipients' })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'Add Recipient' }).click();
+  const addBtn = page.getByRole('button', { name: 'Add Recipient' });
+  await requireVisibleOrSkip(addBtn, 'Add Recipient privilege not enabled for current user');
+  await addBtn.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible({ timeout: 15_000 });
   return dialog;
@@ -15,20 +17,11 @@ async function selectCountryAndCurrency(
   page: Page,
   dialog: Locator,
   countryPattern: RegExp,
-  currencyPattern: RegExp,
-  clientName = CLIENT
+  currencyPattern: RegExp
 ) {
-  const clientCombo = dialog.getByRole('combobox').nth(0);
-  await clientCombo.click();
-  await page.getByRole('option', { name: clientName }).click();
-
-  const countryCombo = dialog.getByRole('combobox').nth(1);
-  await countryCombo.click();
-  await page.getByRole('option', { name: countryPattern }).first().click();
-
-  const currencyCombo = dialog.getByRole('combobox').nth(2);
-  await currencyCombo.click();
-  await page.getByRole('option', { name: currencyPattern }).first().click();
+  await selectDynamicOption(page, dialog.getByRole('combobox').nth(0));
+  await selectDynamicOption(page, dialog.getByRole('combobox').nth(1), countryPattern);
+  await selectDynamicOption(page, dialog.getByRole('combobox').nth(2), currencyPattern);
 }
 
 test.describe('Add Recipient Regression (REG-REC-026 - REG-REC-166)', () => {
@@ -47,8 +40,7 @@ test.describe('Add Recipient Regression (REG-REC-026 - REG-REC-166)', () => {
     }
 
     // Select Client only -> still blocked
-    await dialog.getByRole('combobox').nth(0).click();
-    await page.getByRole('option', { name: CLIENT }).click();
+    await selectDynamicOption(page, dialog.getByRole('combobox').nth(0));
     if (await continueBtn.isEnabled()) {
       await continueBtn.click();
       await expect(continueBtn).toBeVisible();

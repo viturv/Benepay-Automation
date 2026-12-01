@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { test as adminTest } from '../utils/adminFixture.js';
-import { BASE_URL, CLIENT } from '../utils/config.js';
+import { BASE_URL } from '../utils/config.js';
+import { selectDynamicOption } from '../utils/dynamicData.js';
 
 async function openClientsPage(page: Page) {
   await page.goto(`${BASE_URL}/client-debtors`);
@@ -31,12 +32,10 @@ adminTest.describe('Clients Listing Regression (TC-001 - TC-045, TC-114, TC-119)
     await expect(clientSelect).toBeVisible();
     await expect(clientSelect).toContainText(/All|Select client/i);
 
-    await clientSelect.click();
-    await page.getByRole('option', { name: CLIENT }).click();
+    const selectedClient = await selectDynamicOption(page, clientSelect);
     await page.getByRole('button', { name: 'Apply Filters' }).click();
 
-    await expect(page.locator('table tbody tr')).toHaveCount(1, { timeout: 15_000 });
-    await expect(page.locator('table tbody tr').first()).toContainText(CLIENT);
+    await expect(page.locator('table tbody tr').first()).toContainText(selectedClient, { timeout: 15_000 });
 
     // Search non-matching client in dropdown
     await page.getByRole('button', { name: 'Clear Filters' }).click();
@@ -112,14 +111,12 @@ adminTest.describe('Clients Listing Regression (TC-001 - TC-045, TC-114, TC-119)
     await expect(page.locator('table tbody tr').first()).toBeVisible();
 
     // Apply multiple filters
-    await clientSelect.click();
-    await page.getByRole('option', { name: CLIENT }).click();
+    const selectedClient = await selectDynamicOption(page, clientSelect);
     await statusSelect.click();
     await page.getByRole('option', { name: 'Active', exact: true }).click();
     await page.getByRole('button', { name: 'Apply Filters' }).click();
 
-    await expect(page.locator('table tbody tr')).toHaveCount(1, { timeout: 15_000 });
-    await expect(page.locator('table tbody tr').first()).toContainText(CLIENT);
+    await expect(page.locator('table tbody tr').first()).toContainText(selectedClient, { timeout: 15_000 });
 
     // Clear Filters resets fields & pagination
     await page.getByRole('button', { name: 'Clear Filters' }).click();

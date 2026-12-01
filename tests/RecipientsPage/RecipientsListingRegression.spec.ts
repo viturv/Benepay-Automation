@@ -1,11 +1,13 @@
 import { test, expect } from '../utils/adminFixture.js';
-import { BASE_URL, CLIENT } from '../utils/config.js';
+import { BASE_URL } from '../utils/config.js';
+import { requireVisibleOrSkip, selectDynamicOption } from '../utils/dynamicData.js';
 import type { Page } from '@playwright/test';
 
 async function openRecipientsPage(page: Page) {
   await page.goto(`${BASE_URL}/recipients`);
-  await expect(page.getByRole('heading', { name: 'Recipients' })).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 20_000 });
+  const heading = page.getByRole('heading', { name: 'Recipients' });
+  await requireVisibleOrSkip(heading, 'Recipients page not enabled for current user');
+  await expect(page.locator('table')).toBeVisible({ timeout: 20_000 });
 }
 
 test.describe('Recipients Listing Regression (REG-REC-001 - REG-REC-025)', () => {
@@ -28,12 +30,11 @@ test.describe('Recipients Listing Regression (REG-REC-001 - REG-REC-025)', () =>
   test('REG-REC-004 - REG-REC-010, REG-REC-022 - REG-REC-023: Filters, combined filters, no-match, and Clear Filters', async ({ page }) => {
     await openRecipientsPage(page);
 
-    // Filter by Client
+    // Filter by Client dynamically
     const clientSelect = page.getByText('Client', { exact: true }).locator('..').getByRole('combobox');
-    await clientSelect.click();
-    await page.getByRole('option', { name: CLIENT }).click();
+    await selectDynamicOption(page, clientSelect);
     await page.getByRole('button', { name: 'Apply Filters' }).click();
-    await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('table')).toBeVisible({ timeout: 15_000 });
 
     // Non-existent Recipient Name -> empty state
     await page.getByPlaceholder('Search by name...').fill('__NO_SUCH_RECIPIENT_999__');

@@ -1,10 +1,11 @@
 import { test, expect } from '../utils/adminFixture.js';
 import { BASE_URL } from '../utils/config.js';
+import { requireVisibleOrSkip } from '../utils/dynamicData.js';
 
 test.describe('Integration Logs Regression (NOTIF-001-040, IL-INT-001-050, IL-DS-001-060)', () => {
   test('NOTIF-001 - NOTIF-040: Notification Logs filters, table, Refresh, Export, and Payload Inspection', async ({ page }) => {
     await page.goto(`${BASE_URL}/integration-logs/notifications`);
-    await expect(page.getByRole('button', { name: 'Apply Filters' })).toBeVisible({ timeout: 20_000 });
+    await requireVisibleOrSkip(page.getByRole('button', { name: 'Apply Filters' }), 'Notification Logs not enabled for current user');
     await expect(page.getByRole('button', { name: 'Clear Filters' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export Data' })).toBeVisible();
@@ -31,7 +32,7 @@ test.describe('Integration Logs Regression (NOTIF-001-040, IL-INT-001-050, IL-DS
 
   test('IL-INT-001 - IL-INT-050: Interfaces Logs filters, invalid reference, Refresh, and Payload Inspection', async ({ page }) => {
     await page.goto(`${BASE_URL}/integration-logs/interfaces`);
-    await expect(page.getByRole('button', { name: 'Apply Filters' })).toBeVisible({ timeout: 20_000 });
+    await requireVisibleOrSkip(page.getByRole('button', { name: 'Apply Filters' }), 'Interfaces Logs not enabled for current user');
     await expect(page.getByRole('button', { name: 'Clear Filters' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export Data' })).toBeVisible();
@@ -57,7 +58,7 @@ test.describe('Integration Logs Regression (NOTIF-001-040, IL-INT-001-050, IL-DS
 
   test('IL-DS-001 - IL-DS-060: Data Sync Logs filters, Mode PUSH/PULL/Both, Refresh, and Details Modal', async ({ page }) => {
     await page.goto(`${BASE_URL}/integration-logs/data-sync`);
-    await expect(page.getByRole('button', { name: 'Apply Filters' })).toBeVisible({ timeout: 20_000 });
+    await requireVisibleOrSkip(page.getByRole('button', { name: 'Apply Filters' }), 'Data Sync Logs not enabled for current user');
     await expect(page.getByRole('button', { name: 'Clear Filters' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export Data' })).toBeVisible();

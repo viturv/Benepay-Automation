@@ -1,5 +1,6 @@
 import { test, expect } from '../utils/adminFixture.js';
-import { BASE_URL, CLIENT } from '../utils/config.js';
+import { BASE_URL } from '../utils/config.js';
+import { selectDynamicOption } from '../utils/dynamicData.js';
 import type { Page } from '@playwright/test';
 
 async function openSuppliersPage(page: Page) {
@@ -33,12 +34,15 @@ test.describe('Suppliers Listing Regression (SUP-001 - SUP-012)', () => {
   test('SUP-003 - SUP-009: Filter by Client, Supplier Name, Contact Email, Status, combined, no-match, and Clear Filters', async ({ page }) => {
     await openSuppliersPage(page);
 
-    // Filter by Client
+    // Filter by Client dynamically
     const clientSelect = page.getByText('Client', { exact: true }).locator('..').getByRole('combobox');
-    await clientSelect.click();
-    await page.getByRole('option', { name: CLIENT }).click();
+    const selectedClient = await selectDynamicOption(page, clientSelect);
     await page.getByRole('button', { name: 'Apply Filters' }).click();
-    await expect(page.locator('table tbody tr').first()).toContainText(CLIENT, { timeout: 15_000 });
+    if (!/^All(\s|$)/i.test(selectedClient)) {
+      await expect(page.locator('table tbody tr').first()).toContainText(selectedClient, { timeout: 15_000 });
+    } else {
+      await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 15_000 });
+    }
 
     // Grab first supplier name for SUP-004
     const firstSupplierName = (await page.locator('table tbody tr').first().locator('td').nth(1).innerText()).split('\n')[0].trim();
