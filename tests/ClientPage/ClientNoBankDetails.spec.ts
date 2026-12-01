@@ -6,7 +6,7 @@ test('shows validation error when Accounts fields are empty', async ({ page }) =
 
   await page.goto(BASE_URL + '/client-debtors');
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: 'View / Edit' }).first().click();
   await page.waitForLoadState('networkidle');
 
   // Navigate to Accounts tab
