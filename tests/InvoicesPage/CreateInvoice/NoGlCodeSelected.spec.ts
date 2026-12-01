@@ -1,35 +1,36 @@
 import { test, expect } from '../../utils/adminFixture.js';
-import 'dotenv/config';
 import { BASE_URL } from '../../utils/config.js';
+import {
+  chooseAvailableOption,
+  openInvoiceFormWithAvailableData,
+} from '../../utils/invoiceTestData.js';
 
-test('CReating Invoice Without GL Code', async ({ page }) => {
-  await page.goto(BASE_URL + '/invoices');
-  await page.getByRole('button', { name: 'Create Invoice' }).click();
+test('Creating invoice without a GL code shows validation', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openInvoiceFormWithAvailableData(page, BASE_URL);
 
-  await page.waitForLoadState('networkidle');
+  await page
+    .getByRole('textbox', { name: 'Supplier Invoice Number' })
+    .fill(`INV-NO-GL-${Date.now()}`);
 
-  await page.getByRole('textbox', { name: 'Supplier Invoice Number' }).click();
-  await page.getByRole('textbox', { name: 'Supplier Invoice Number' }).fill('235');
-  const invoiceTypeDropdown = page
-    .locator("text=Invoice Type *")
-    .locator('xpath=following::button[@role="combobox"][1]');
+  const invoiceTypeCombobox = page
+    .getByText('Invoice Type*', { exact: true })
+    .locator('..')
+    .getByRole('combobox');
+  await chooseAvailableOption(page, invoiceTypeCombobox, /Credit Transfers/i);
 
-  await invoiceTypeDropdown.click();
-  await page.getByRole("option", { name: "Credit Transfers" }).click();
-  await page.getByRole('combobox').filter({ hasText: '545' }).click();
-  await page.getByRole('option', { name: 'HealthEquip Solutions Ltd' }).click();
-  await page.waitForTimeout(1000);
   await page.getByPlaceholder('Description...').fill('Test Item');
-  await page.locator('tr').locator('input').nth(1).fill('100');
-  await page.locator('input[value="1"]').fill('2');
-  const TaxDropdown = page
-    .locator("text=None")
-    .locator('xpath=following::button[@role="combobox"][1]');
+  const lineItem = page.locator('table tbody tr').first();
+  await lineItem.locator('input').nth(2).fill('100');
+  await lineItem.locator('input').nth(1).fill('2');
+  await lineItem.getByRole('combobox').first().getByRole('button').click();
+  await chooseAvailableOption(
+    page,
+    page.getByRole('combobox').filter({ hasText: 'Select type' })
+  );
 
-  await TaxDropdown.click();
-  await page.getByRole('option', { name: 'ZERORATEDINPUT' }).click();
-  await page.getByRole('button', { name: 'Submit' }).click();
-  await page.getByText('Please select GL Code at invoice level or for each line item.✕').click();
-
-  await page.waitForTimeout(5000);
+  await page.getByRole('button', { name: 'Submit' }).first().click();
+  await expect(
+    page.getByText(/Please select a GL Code for each line item/i)
+  ).toBeVisible({ timeout: 15_000 });
 });

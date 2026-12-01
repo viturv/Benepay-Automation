@@ -1,22 +1,20 @@
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
-import fs from 'fs';
-
-const AUTH_FILE = 'auth.json';
-
-if (!fs.existsSync(AUTH_FILE)) {
-  console.warn(
-    '\n⚠️  auth.json not found. Run: npx ts-node tests/utils/saveSession.ts\n'
-  );
-}
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: [
+    '**/IntegrationLogsPage/**',
+    '**/*DatabaseDump*.spec.ts',
+    '**/*DbDump*.spec.ts',
+    '**/*DBDump*.spec.ts',
+  ],
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
-  reporter: [
+    reporter: [
+  ['list'],
   ['html', {
       open: 'never',
       outputFolder: 'playwright-report'

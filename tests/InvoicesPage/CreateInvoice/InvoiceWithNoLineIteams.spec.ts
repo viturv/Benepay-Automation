@@ -1,41 +1,29 @@
-import { test, expect } from "../../utils/adminFixture.js";
-import 'dotenv/config';
+import { test, expect } from '../../utils/adminFixture.js';
 import { BASE_URL } from '../../utils/config.js';
+import {
+  chooseAvailableOption,
+  openInvoiceFormWithAvailableData,
+} from '../../utils/invoiceTestData.js';
 
-test("Create Invoice With No Line Items", async ({ page }) => {
-  await page.goto(BASE_URL + '/invoices');
-  await page.getByRole("button", { name: "Create Invoice" }).click();
+test('Create invoice without line items shows validation', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openInvoiceFormWithAvailableData(page, BASE_URL);
 
-  await page.waitForLoadState('networkidle');
-
-  await page.getByRole("textbox", { name: "Supplier Invoice Number" }).click();
   await page
-    .getByRole("textbox", { name: "Supplier Invoice Number" })
-    .fill("897\\98");
-  // ✅ FIX: locate combobox via nearby text
-  const invoiceTypeDropdown = page
-    .locator("text=Invoice Type *")
-    .locator('xpath=following::button[@role="combobox"][1]');
+    .getByRole('textbox', { name: 'Supplier Invoice Number' })
+    .fill(`INV-NO-LINES-${Date.now()}`);
 
-  await invoiceTypeDropdown.click();
-  await page.getByRole("option", { name: "Credit Transfers" }).click();
+  const lineItem = page.locator('table tbody tr').first();
+  await lineItem.locator('input').nth(2).fill('100');
 
-  // Currency dropdown
-  const currencyDropdown = page
-    .locator("text=Currency")
-    .locator('xpath=following::button[@role="combobox"][1]');
+  const invoiceTypeCombobox = page
+    .getByText('Invoice Type*', { exact: true })
+    .locator('..')
+    .getByRole('combobox');
+  await chooseAvailableOption(page, invoiceTypeCombobox, /Credit Transfers/i);
 
-  await currencyDropdown.click();
-
-  await page.getByRole('option', { name: 'GBP - Pound Sterling' }).click();
-
-  await page.getByRole('combobox').filter({ hasText: '545' }).click();
-  await page.getByRole('option', { name: 'HealthEquip Solutions Ltd' }).click();
-  await page.waitForTimeout(2000);
-  await page.getByRole("button", { name: "Submit" }).click();
-  await page
-    .getByText("Please add at least one line item with a description.✕")
-    .click();
-
-  await page.waitForTimeout(5000);
+  await page.getByRole('button', { name: 'Submit' }).first().click();
+  await expect(
+    page.getByText(/Please add at least one line item with a description\./i)
+  ).toBeVisible({ timeout: 15_000 });
 });

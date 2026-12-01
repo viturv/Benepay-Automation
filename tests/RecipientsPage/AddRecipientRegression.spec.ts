@@ -1,12 +1,12 @@
 import { test, expect } from '../utils/adminFixture.js';
 import { BASE_URL } from '../utils/config.js';
-import { requireVisibleOrSkip, selectDynamicOption } from '../utils/dynamicData.js';
+import { requireVisible, selectDynamicOption } from '../utils/dynamicData.js';
 import type { Locator, Page } from '@playwright/test';
 
 async function openAddRecipientDialog(page: Page): Promise<Locator> {
   await page.goto(`${BASE_URL}/recipients`);
   const addBtn = page.getByRole('button', { name: 'Add Recipient' });
-  await requireVisibleOrSkip(addBtn, 'Add Recipient privilege not enabled for current user');
+  await requireVisible(addBtn, 'Add Recipient privilege not enabled for current user');
   await addBtn.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible({ timeout: 15_000 });

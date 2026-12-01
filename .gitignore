@@ -7,5 +7,7 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/.auth/dev-admin-auth.json
+/.auth/dev-approver-auth.json
 .last-run.json
 all-results.json

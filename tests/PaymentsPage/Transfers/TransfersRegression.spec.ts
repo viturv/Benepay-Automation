@@ -5,10 +5,7 @@ test.describe('Transfers Regression (TRF-001 - TRF-046)', () => {
   test('TRF-001 - TRF-043: Open Create Transfer modal, verify mandatory fields, invalid amount & Cancel', async ({ page }) => {
     await page.goto(`${BASE_URL}/payments`);
     const transfersTab = page.getByRole('tab', { name: 'Transfers' });
-    if (!(await transfersTab.isVisible({ timeout: 10_000 }).catch(() => false))) {
-      test.skip(true, 'Transfers tab is not enabled for the configured UAT user (missing NAV_TRANSFERS privilege)');
-      return;
-    }
+    await expect(transfersTab).toBeVisible({ timeout: 10_000 });
 
     await transfersTab.click();
     const createTransferBtn = page.getByRole('button', { name: /Create Transfer/i });

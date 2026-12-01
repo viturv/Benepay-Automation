@@ -1,27 +1,25 @@
 import { test, expect } from '../../utils/adminFixture.js';
-import 'dotenv/config';
 import { BASE_URL } from '../../utils/config.js';
+import {
+  chooseAvailableOption,
+  openInvoiceFormWithAvailableData,
+} from '../../utils/invoiceTestData.js';
 
-test('Create Invoice without selecting required fields', async ({ page }) => {
-await page.goto(BASE_URL + '/invoices');
-  await page.getByRole('button', { name: 'Create Invoice' }).click();
+test('Create invoice without supplier invoice number shows validation', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openInvoiceFormWithAvailableData(page, BASE_URL);
 
-  await expect(page.getByRole('heading', { name: 'Create New Invoice' })).toBeVisible();
+  const invoiceTypeCombobox = page
+    .getByText('Invoice Type*', { exact: true })
+    .locator('..')
+    .getByRole('combobox');
+  await chooseAvailableOption(page, invoiceTypeCombobox, /Credit Transfers/i);
 
-  // ✅ FIX: locate combobox via nearby text
-  const invoiceTypeDropdown = page
-    .locator('text=Invoice Type *')
-    .locator('xpath=following::button[@role="combobox"][1]');
+  const lineItem = page.locator('table tbody tr').first();
+  await lineItem.locator('input').nth(2).fill('100');
 
-  await invoiceTypeDropdown.click();
-
-  await page.getByRole('option', { name: 'Credit Transfers' }).click();
-
-  await page.getByRole('button', { name: 'Submit' }).click();
-
-  await expect(
-    page.getByText('Please enter a supplier invoice number.')
-  ).toBeVisible();
-
-  await page.waitForTimeout(5000);
+  await page.getByRole('button', { name: 'Submit' }).first().click();
+  await expect(page.getByText(/Please enter a supplier invoice number/i)).toBeVisible({
+    timeout: 15_000,
+  });
 });

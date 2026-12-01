@@ -1,17 +1,15 @@
 import { test as base, Page } from '@playwright/test';
 import * as fs from 'fs';
-import { BASE_URL } from './config.js';
-
-const AUTH_FILE = '.auth/approver-auth.json';
+import { APPROVER_AUTH_FILE, BASE_URL } from './config.js';
 
 async function injectSessionStorage(page: Page) {
-  if (!fs.existsSync(AUTH_FILE)) {
+  if (!fs.existsSync(APPROVER_AUTH_FILE)) {
     throw new Error(
-      `Approver auth file not found: ${AUTH_FILE}`
+      `Approver auth file not found: ${APPROVER_AUTH_FILE}. Run tests/LoginPage/SuccessFullLogin.spec.ts for ${BASE_URL}.`
     );
   }
 
-  const auth = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8'));
+  const auth = JSON.parse(fs.readFileSync(APPROVER_AUTH_FILE, 'utf-8'));
   const sessionData: Record<string, string> = auth.sessionStorage ?? {};
 
   if (Object.keys(sessionData).length === 0) {

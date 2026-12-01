@@ -1,13 +1,14 @@
 import { test, expect } from '../utils/adminFixture.js';
 import 'dotenv/config';
 import { BASE_URL} from '../utils/config.js';
+import { AUTH_FILES } from '../utils/config.js';
 import type { Page, Locator } from '@playwright/test';
 import {
   approvePendingSupplier
 } from '../utils/approvalActions.js';
 import * as fs from 'fs';
 
-const APPROVER_AUTH_FILE = '.auth/approver-auth.json';
+const APPROVER_AUTH_FILE = AUTH_FILES.approver;
 
 
 // Generates a random 8-digit account number

@@ -1,6 +1,5 @@
 import { test, expect } from '../utils/approverFixture.js';
 import { BASE_URL } from '../utils/config.js';
-import type { Page, Locator } from '@playwright/test';
 
 test('approve supplier bank account', async ({ page }) => {
   await page.goto(`${BASE_URL}/approvals`);
@@ -9,15 +8,22 @@ test('approve supplier bank account', async ({ page }) => {
     page.getByRole('heading', { name: /Approval Management/i })
   ).toBeVisible({ timeout: 30_000 });
 
-  const supplierBankAccountSection = getApprovalSection(
-    page,
-    /^Supplier Bank Account(?:\s*\(\d+\))?$/i
+  const heading = page.getByRole('heading', {
+    name: /^Supplier Bank Account(?:\s*\(\d+\))?$/i,
+  });
+  await expect(heading).toBeVisible({ timeout: 15_000 });
+  const trigger = heading.locator('xpath=ancestor::button[1]');
+  const supplierBankAccountSection = heading.locator(
+    'xpath=ancestor::div[contains(@class,"rounded-xl")][1]'
   );
+  await trigger.click();
 
-  if (!(await supplierBankAccountSection.isVisible({ timeout: 10_000 }).catch(() => false))) {
-    test.skip(true, 'No pending Supplier Bank Account requests in UAT');
-    return;
-  }
+  const emptyState = supplierBankAccountSection.getByText(
+    /^No supplier bank account requests found\.$/i
+  );
+  const rows = supplierBankAccountSection.locator('tbody tr');
+  await expect(rows.first().or(emptyState)).toBeVisible({ timeout: 20_000 });
+  if (await emptyState.isVisible()) return;
 
   const pendingBankAccountRow = supplierBankAccountSection
     .locator('tbody tr')
@@ -25,10 +31,7 @@ test('approve supplier bank account', async ({ page }) => {
     .filter({ has: page.getByRole('checkbox') })
     .first();
 
-  if (!(await pendingBankAccountRow.isVisible({ timeout: 10_000 }).catch(() => false))) {
-    test.skip(true, 'No pending Supplier Bank Account row in UAT');
-    return;
-  }
+  await expect(pendingBankAccountRow).toBeVisible({ timeout: 15_000 });
 
   await pendingBankAccountRow.getByRole('checkbox').check();
 
@@ -43,9 +46,3 @@ test('approve supplier bank account', async ({ page }) => {
 
   await expect(page.getByRole('tab', { name: /^Approved$/i })).toBeVisible({ timeout: 30_000 });
 });
-
-function getApprovalSection(page: Page, sectionTitle: RegExp): Locator {
-  return page
-    .getByRole('heading', { name: sectionTitle })
-    .locator('xpath=ancestor::div[contains(@class,"rounded-xl")][1]');
-}

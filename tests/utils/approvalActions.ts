@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { BASE_URL } from './config.js';
 
 export async function approvePendingInvoice(page: Page): Promise<void> {
@@ -38,23 +38,42 @@ async function approvePendingApprovalSection(
     page.getByRole('heading', { name: /Approval Management/i })
   ).toBeVisible({ timeout: 30_000 });
 
-  const section = getApprovalSection(page, sectionTitle);
+  const heading = page.getByRole('heading', { name: sectionTitle });
+  await expect(heading).toBeVisible({ timeout: 15_000 });
+  const trigger = heading.locator('xpath=ancestor::button[1]');
+  const section = getApprovalSection(heading);
+  await trigger.click();
 
-  if (!(await section.isVisible({ timeout: 10_000 }).catch(() => false))) {
-    test.skip(true, `No pending approval section found for ${sectionTitle}`);
+  const sectionName = (await heading.innerText())
+    .replace(/\s*\(\d+\)\s*$/, '')
+    .trim()
+    .toLowerCase();
+  const emptyState = section.getByText(
+    new RegExp(
+      `^No ${escapeRegExp(sectionName)} requests found\\.$`,
+      'i'
+    )
+  );
+  const rows = section.locator('tbody tr');
+  await expect(rows.first().or(emptyState).or(section.getByRole('table'))).toBeVisible({
+    timeout: 20_000,
+  });
+  if (await emptyState.isVisible()) return;
+
+  const pendingRows = rows.filter({ has: page.getByText(/Pending Approval/i) });
+  if ((await pendingRows.count()) === 0) {
+    console.log(`No pending ${sectionName} requests; approval check passed.`);
     return;
   }
 
-  const pendingRow = section
-    .locator('tbody tr')
-    .filter({ has: page.getByText(/Pending Approval/i) })
+  const pendingRow = pendingRows
     .filter({ has: page.getByRole('button', { name: /^Approve$/i }) })
     .first();
 
-  if (!(await pendingRow.isVisible({ timeout: 10_000 }).catch(() => false))) {
-    test.skip(true, `No pending approval row found for ${sectionTitle}`);
-    return;
-  }
+  await expect(
+    pendingRow,
+    `A pending ${sectionName} request exists, but no Approve action is available.`
+  ).toBeVisible({ timeout: 15_000 });
 
   await pendingRow.getByRole('button', { name: /^Approve$/i }).click();
 
@@ -77,8 +96,10 @@ async function approvePendingApprovalSection(
   ).toBeVisible({ timeout: 20_000 });
 }
 
-function getApprovalSection(page: Page, sectionTitle: RegExp): Locator {
-  return page
-    .getByRole('heading', { name: sectionTitle })
-    .locator('xpath=ancestor::div[contains(@class,"rounded-xl")][1]');
+function getApprovalSection(heading: Locator): Locator {
+  return heading.locator('xpath=ancestor::div[contains(@class,"rounded-xl")][1]');
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

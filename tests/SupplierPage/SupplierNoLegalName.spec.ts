@@ -1,12 +1,14 @@
 import { test, expect } from '../utils/adminFixture.js';
+import type { Page } from '@playwright/test';
 import 'dotenv/config';
 import { BASE_URL } from '../utils/config.js';
+import { AUTH_FILES } from '../utils/config.js';
 import {
   approvePendingSupplier
 } from '../utils/approvalActions.js';
 import * as fs from 'fs';
 
-const APPROVER_AUTH_FILE = '.auth/approver-auth.json';
+const APPROVER_AUTH_FILE = AUTH_FILES.approver;
 
 test('Supplier no legal name ', async ({  page,
   browser, }) => {
@@ -43,7 +45,7 @@ async function injectApproverSessionStorage(page: Page): Promise<void> {
 
   await page.goto(BASE_URL);
 
-  await page.evaluate((data) => {
+  await page.evaluate((data: Record<string, string>) => {
     for (const [key, value] of Object.entries(data)) {
       sessionStorage.setItem(key, value);
     }

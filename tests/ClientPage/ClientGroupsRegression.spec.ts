@@ -1,6 +1,6 @@
 import { test, expect } from '../utils/adminFixture.js';
 import { BASE_URL } from '../utils/config.js';
-import { requireVisibleOrSkip } from '../utils/dynamicData.js';
+import { requireVisible } from '../utils/dynamicData.js';
 import type { Page } from '@playwright/test';
 
 async function openManageClientGroups(page: Page) {
@@ -8,7 +8,7 @@ async function openManageClientGroups(page: Page) {
   await expect(page.getByRole('heading', { name: 'Clients' })).toBeVisible({ timeout: 20_000 });
 
   const manageBtn = page.getByRole('button', { name: 'Manage Client Groups' });
-  await requireVisibleOrSkip(manageBtn, 'Manage Client Groups privilege not enabled for current user');
+  await requireVisible(manageBtn, 'Manage Client Groups privilege not enabled for current user');
   await manageBtn.click();
 
   const dialog = page.getByRole('dialog', { name: /Manage Client Groups/i });
@@ -106,7 +106,7 @@ test.describe('Client Groups Regression (TC-046 - TC-118)', () => {
     await expect(createDialog).toBeHidden({ timeout: 10_000 });
   });
 
-  test('TC-077 - TC-109: Create, Edit, and Delete Client Group end-to-end (when unassigned clients exist)', async ({ page }) => {
+  test('TC-077 - TC-109: Create, Edit, and Delete Client Group or verify the empty client state', async ({ page }) => {
     const dialog = await openManageClientGroups(page);
     await dialog.getByRole('button', { name: 'Create Client Group' }).click();
 
@@ -115,7 +115,11 @@ test.describe('Client Groups Regression (TC-046 - TC-118)', () => {
 
     const firstClientCheckbox = createDialog.getByRole('checkbox').first();
     if (!(await firstClientCheckbox.isVisible({ timeout: 5_000 }).catch(() => false))) {
-      test.skip(true, 'No unassigned clients available in UAT to create a test client group');
+      await expect(
+        createDialog.getByText('No unassigned clients available')
+      ).toBeVisible({ timeout: 15_000 });
+      await createDialog.getByRole('button', { name: 'Cancel' }).click();
+      await expect(createDialog).toBeHidden({ timeout: 10_000 });
       return;
     }
 

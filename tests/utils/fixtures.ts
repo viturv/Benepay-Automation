@@ -1,17 +1,16 @@
 import { test as base, expect } from '@playwright/test';
-import type { Page } from 'playwright';
+import type { Page } from '@playwright/test';
 import * as fs from 'fs';
-
-const AUTH_FILE = '.auth/admin-auth.json';
+import { ADMIN_AUTH_FILE, BASE_URL } from './config.js';
 
 async function injectSessionStorage(page: Page) {
-  if (!fs.existsSync(AUTH_FILE)) {
+  if (!fs.existsSync(ADMIN_AUTH_FILE)) {
     throw new Error(
-      `auth.json not found. Run: npx ts-node tests/utils/saveSession.ts`
+      `Admin auth file not found: ${ADMIN_AUTH_FILE}. Run tests/LoginPage/SuccessFullLogin.spec.ts for ${BASE_URL}.`
     );
   }
 
-  const auth = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8'));
+  const auth = JSON.parse(fs.readFileSync(ADMIN_AUTH_FILE, 'utf-8'));
   const sessionData: Record<string, string> = auth.sessionStorage ?? {};
 
   if (Object.keys(sessionData).length === 0) {
@@ -20,7 +19,7 @@ async function injectSessionStorage(page: Page) {
   }
 
   // Navigate to the origin first so sessionStorage can be set on the right domain
-  await page.goto('https://uat-payouts.benepay.io/');
+  await page.goto(BASE_URL);
 
   // Inject all sessionStorage keys
   await page.evaluate((data) => {

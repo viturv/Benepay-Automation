@@ -9,22 +9,42 @@ interface RowData {
   status: string;
   duration: number;
   file: string;
-  error: string;
+  failureReason: string;
   line: number | string;
   column: number | string;
+}
+
+export function formatFailureReason(message: string | undefined): string {
+  if (!message?.trim()) return '';
+
+  const lines = message
+    .replace(/\u001b\[[0-9;]*m/g, '')
+    .split(/\r?\n/);
+  const details: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^at\s/.test(trimmed) || /^>?\s*\d+\s*\|/.test(trimmed)) break;
+    if (trimmed) details.push(trimmed);
+    if (details.length >= 12) break;
+  }
+
+  return details.join('\n').slice(0, 8_000);
 }
 
 class ExcelReporter implements Reporter {
   private rows: RowData[] = [];
 
   onTestEnd(test: TestCase, result: TestResult): void {
-    const err = result.errors?.[0] || result.error;
+    const err = result.errors?.find((error) => error.location) || result.errors?.[0] || result.error;
     this.rows.push({
       title: test.title,
       status: result.status,
       duration: result.duration,
       file: err?.location?.file || test.location?.file || '',
-      error: err?.message ? err.message.replace(/\u001b\[[0-9;]*m/g, '') : '',
+      failureReason: result.status === 'passed'
+        ? ''
+        : formatFailureReason(err?.message) || `Test ended with status "${result.status}" without an error message.`,
       line: err?.location?.line ?? '',
       column: err?.location?.column ?? '',
     });
@@ -39,7 +59,7 @@ class ExcelReporter implements Reporter {
       { header: 'Status', key: 'status', width: 20 },
       { header: 'Duration (ms)', key: 'duration', width: 20 },
       { header: 'File', key: 'file', width: 60 },
-      { header: 'Error Message', key: 'error', width: 100 },
+      { header: 'Failure Reason', key: 'failureReason', width: 100 },
       { header: 'Error Line', key: 'line', width: 15 },
       { header: 'Error Column', key: 'column', width: 15 },
     ];
@@ -50,6 +70,7 @@ class ExcelReporter implements Reporter {
 
     worksheet.getRow(1).font = { bold: true };
     worksheet.autoFilter = { from: 'A1', to: 'G1' };
+    worksheet.getColumn('failureReason').alignment = { vertical: 'top', wrapText: true };
 
     const outputFolder = './test-results';
     if (!fs.existsSync(outputFolder)) {
@@ -60,12 +81,8 @@ class ExcelReporter implements Reporter {
     await workbook.xlsx.writeFile(outputFile);
 
     const desktopPath = path.join(os.homedir(), 'Desktop', 'Playwright-Test-Report.xlsx');
-    try {
-      fs.copyFileSync(outputFile, desktopPath);
-      console.log(`\nExcel Report Generated: ${outputFile} (and copied to ${desktopPath})\n`);
-    } catch {
-      console.log(`\nExcel Report Generated: ${outputFile}\n`);
-    }
+    fs.copyFileSync(outputFile, desktopPath);
+    console.log(`\nExcel Report Generated: ${outputFile} (and copied to ${desktopPath})\n`);
   }
 }
 

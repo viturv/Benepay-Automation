@@ -1,5 +1,6 @@
 import { test, expect } from '../../utils/adminFixture.js';
 import { BASE_URL } from '../../utils/config.js';
+import { generateInvoicePdf } from '../../utils/generateInvoicePdf.js';
 import path from 'path';
 import fs from 'fs';
 
@@ -26,20 +27,20 @@ test.describe('Upload Invoice Regression (INV-UP-001 - INV-UP-044)', () => {
 
   test('INV-UP-002 - INV-UP-019: Upload valid PDF invoice, verify extracted fields and editability', async ({ page }) => {
     test.setTimeout(120_000);
-    const pdfFile = fs.readdirSync('invoices').find((f) => f.endsWith('.pdf'));
-    if (!pdfFile) {
-      test.skip(true, 'No sample PDF found in invoices/ folder');
-      return;
+    const { filePath } = await generateInvoicePdf();
+
+    try {
+      await page.goto(`${BASE_URL}/invoices/new`);
+      await page.locator('input[type="file"]').setInputFiles(filePath);
+
+      await page.locator('text=Scanning document...').waitFor({ state: 'hidden', timeout: 90_000 }).catch(() => {});
+      await expect(page.getByRole('heading', { name: /Invoice Information/i })).toBeVisible({ timeout: 30_000 });
+
+      const invNumInput = page.getByRole('textbox', { name: /Supplier Invoice Number/i });
+      await invNumInput.fill(`INV-UP-${Date.now()}`);
+      await expect(invNumInput).toHaveValue(/INV-UP-/);
+    } finally {
+      fs.rmSync(filePath, { force: true });
     }
-
-    await page.goto(`${BASE_URL}/invoices/new`);
-    await page.locator('input[type="file"]').setInputFiles(path.join('invoices', pdfFile));
-
-    await page.locator('text=Scanning document...').waitFor({ state: 'hidden', timeout: 90_000 }).catch(() => {});
-    await expect(page.getByRole('heading', { name: /Invoice Information/i })).toBeVisible({ timeout: 30_000 });
-
-    const invNumInput = page.getByRole('textbox', { name: /Supplier Invoice Number/i });
-    await invNumInput.fill(`INV-UP-${Date.now()}`);
-    await expect(invNumInput).toHaveValue(/INV-UP-/);
   });
 });

@@ -24,6 +24,19 @@ export const BASE_URL =
     ENVIRONMENT as keyof typeof BASE_URLS
   ];
 
+const authEnvironment = ENVIRONMENT.toLowerCase();
+const legacyUatAuthPaths = ENVIRONMENT.toUpperCase() === 'UAT';
+export const AUTH_FILES = {
+  admin: legacyUatAuthPaths
+    ? '.auth/admin-auth.json'
+    : `.auth/${authEnvironment}-admin-auth.json`,
+  approver: legacyUatAuthPaths
+    ? '.auth/approver-auth.json'
+    : `.auth/${authEnvironment}-approver-auth.json`,
+};
+export const ADMIN_AUTH_FILE = AUTH_FILES.admin;
+export const APPROVER_AUTH_FILE = AUTH_FILES.approver;
+
 // ADMIN CREDENTIALS
 export const ADMIN_CREDENTIALS = {
   DEV: {

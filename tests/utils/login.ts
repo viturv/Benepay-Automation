@@ -1,17 +1,14 @@
-import { Page } from '@playwright/test';
+import { errors, Page } from '@playwright/test';
 import { generateOTP } from './otp.js';
 import fs from 'fs';
 import 'dotenv/config';
 import {
   BASE_URL,
-  ENVIRONMENT,
   ADMIN_ACTIVE_CREDENTIALS,
   APPROVER_ACTIVE_CREDENTIALS,
-  MFA
+  MFA,
+  AUTH_FILES
 } from './config.js';
-
-const ADMIN_AUTH_FILE = '.auth/admin-auth.json';
-const APPROVER_AUTH_FILE = '.auth/approver-auth.json';
 
 export async function login(page: Page) {
   // --- Admin Login ---
@@ -25,14 +22,7 @@ export async function login(page: Page) {
 
   await page.getByRole('button', { name: 'Sign in' }).click();
 
-  // if (ENVIRONMENT === 'UAT') {
-  //   await page.getByRole('textbox', { name: 'Code *' }).waitFor();
-
-  //   const otp = generateOTP(MFA.admin);
-  //   await page.getByRole('textbox', { name: 'Code *' }).fill(otp);
-
-  //   await page.getByRole('button', { name: 'Confirm' }).click();
-  // }
+  await completeMfaIfRequired(page, MFA.admin);
 
   // WAIT FOR DASHBOARD
   await page.waitForURL('**/client-debtors');
@@ -77,7 +67,7 @@ export async function login(page: Page) {
   };
 
   fs.writeFileSync(
-    ADMIN_AUTH_FILE,
+    AUTH_FILES.admin,
     JSON.stringify(adminOutput, null, 2)
   );
 
@@ -101,6 +91,7 @@ export async function login(page: Page) {
     .fill(APPROVER_ACTIVE_CREDENTIALS.password); // From config
 
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await completeMfaIfRequired(page, MFA.APPROVER);
 
   const changePwdHeading = page.getByRole('heading', { name: 'Change Password' });
   const dashboardUrlPromise = page.waitForURL(/\/(client-debtors|user-profile|approvals|insights)/, { timeout: 30_000 });
@@ -158,9 +149,29 @@ export async function login(page: Page) {
   };
 
   fs.writeFileSync(
-    APPROVER_AUTH_FILE,
+    AUTH_FILES.approver,
     JSON.stringify(approverOutput, null, 2)
   );
 
   console.log('\n✅ Approver session captured');
+}
+
+async function completeMfaIfRequired(page: Page, secret: string): Promise<void> {
+  const codeInput = page.getByRole('textbox', { name: /code/i }).first();
+
+  try {
+    await codeInput.waitFor({ state: 'visible', timeout: 3_000 });
+  } catch (error) {
+    if (error instanceof errors.TimeoutError) {
+      return;
+    }
+    throw error;
+  }
+
+  if (!secret) {
+    throw new Error('MFA challenge is active, but the matching MFA secret is not configured.');
+  }
+
+  await codeInput.fill(generateOTP(secret));
+  await page.getByRole('button', { name: /confirm|verify/i }).click();
 }

@@ -1,12 +1,12 @@
 import { test, expect } from '../utils/adminFixture.js';
 import { BASE_URL } from '../utils/config.js';
-import { requireVisibleOrSkip, selectDynamicOption } from '../utils/dynamicData.js';
+import { requireVisible, selectDynamicOption } from '../utils/dynamicData.js';
 import type { Page } from '@playwright/test';
 
 async function openRecipientsPage(page: Page) {
   await page.goto(`${BASE_URL}/recipients`);
   const heading = page.getByRole('heading', { name: 'Recipients' });
-  await requireVisibleOrSkip(heading, 'Recipients page not enabled for current user');
+  await requireVisible(heading, 'Recipients page not enabled for current user');
   await expect(page.locator('table')).toBeVisible({ timeout: 20_000 });
 }
 

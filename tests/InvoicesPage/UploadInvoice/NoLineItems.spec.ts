@@ -3,6 +3,11 @@ import path from 'path';
 import fs from 'fs';
 import 'dotenv/config';
 import { BASE_URL } from '../../utils/config.js';
+import {
+  openInvoiceFormWithAvailableData,
+  selectUploadInvoiceClientAndCurrency,
+  selectUploadInvoiceSupplier,
+} from '../../utils/invoiceTestData.js';
 
 const filePath = path.resolve('invoices', 'NoLineItems', 'NoLineItems.pdf');
 
@@ -14,30 +19,27 @@ test.describe('Invoices', () => {
   test.setTimeout(120_000);
 
   test('Invoice Without Line Items', async ({ page }) => {
+    const setup = await openInvoiceFormWithAvailableData(page, BASE_URL);
     await page.goto(`${BASE_URL}/invoices`);
 
     await page.getByRole('button', { name: 'Upload New Invoice' }).click();
 
     await page.locator('input[type="file"]').setInputFiles(filePath);
 
-    await expect(
-      page.getByText('Invoice scanned successfully.')
-    ).toBeVisible({
-      timeout: 90_000,
-    });
+    const invoiceNumber = page.locator('#invoiceNumber');
+    await expect(invoiceNumber).toBeEnabled({ timeout: 90_000 });
+    await selectUploadInvoiceClientAndCurrency(page, setup);
+    await selectUploadInvoiceSupplier(page, setup);
+    await invoiceNumber.fill(`INV-${Date.now()}`);
+    await page
+      .locator('text=VAT / Tax Amount (as read from invoice):')
+      .locator('..')
+      .getByRole('textbox')
+      .fill('10.00');
 
-    await expect(
-      page.getByRole('heading', { name: /Invoice Information/i })
-    ).toBeVisible({
-      timeout: 30_000,
-    });
+    const submitButton = page.getByRole('button', { name: 'Submit' }).last();
 
-    await page.waitForTimeout(1000);
-    const submitButton = page.getByRole('button', { name: 'Submit' });
-
-    await expect(submitButton).toBeEnabled({
-      timeout: 15_000,
-    });
+    await expect(submitButton).toBeEnabled({ timeout: 15_000 });
 
     await submitButton.click();
 

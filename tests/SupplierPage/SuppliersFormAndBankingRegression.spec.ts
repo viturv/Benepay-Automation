@@ -1,6 +1,6 @@
 import { test, expect } from '../utils/adminFixture.js';
 import { BASE_URL } from '../utils/config.js';
-import { requireVisibleOrSkip, selectDynamicOption } from '../utils/dynamicData.js';
+import { requireVisible, selectDynamicOption } from '../utils/dynamicData.js';
 import path from 'path';
 import fs from 'fs';
 import type { Page } from '@playwright/test';
@@ -13,7 +13,7 @@ async function openAddSupplierModal(page: Page) {
   await page.goto(`${BASE_URL}/suppliers`);
   await expect(page.getByRole('heading', { name: 'Suppliers' })).toBeVisible({ timeout: 20_000 });
   const addBtn = page.getByRole('button', { name: 'Add Supplier' });
-  await requireVisibleOrSkip(addBtn, 'Add Supplier privilege not enabled for current user');
+  await requireVisible(addBtn, 'Add Supplier privilege not enabled for current user');
   await addBtn.click();
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 15_000 });
 }
@@ -121,7 +121,7 @@ test.describe('Suppliers Form, Logo, Banking & Activation Regression (SUP-013 - 
     }
 
     const addAccountBtn = page.getByRole('button', { name: /Add (Bank )?Account/i }).first();
-    await requireVisibleOrSkip(addAccountBtn, 'Add Bank Account privilege/button not available on Edit Supplier');
+    await requireVisible(addAccountBtn, 'Add Bank Account privilege/button not available on Edit Supplier');
     await addAccountBtn.click();
 
     const bankModal = page.getByRole('dialog').last();

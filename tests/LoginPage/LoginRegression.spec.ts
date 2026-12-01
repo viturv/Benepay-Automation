@@ -190,11 +190,201 @@ test.describe('Login Regression Suite (TC_LOGIN_001 - TC_LOGIN_025)', () => {
     await expect(page.getByText('EPIC', { exact: true }).first()).toBeVisible({ timeout: 15_000 });
   });
 
-  test.skip('TC_LOGIN_020 - TC_LOGIN_023: OTP validation scenarios (Invalid, Empty, Expired, Reused)', async () => {
-    // MFA OTP challenge is not enabled for the configured UAT test user
+  test('TC_LOGIN_020: MFA challenge rejects an invalid OTP', async ({ page }) => {
+    const cognito = await mockTotpChallenge(page, 'The OTP code is invalid.');
+    await submitMockLogin(page);
+    const codeInput = await waitForMfaChallenge(page);
+
+    await codeInput.fill('123456');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+
+    await expect(page.getByText(/OTP code is invalid/i)).toBeVisible({ timeout: 15_000 });
+    expect(cognito.submittedCodes).toEqual(['123456']);
   });
 
-  test.skip('TC_LOGIN_024 - TC_LOGIN_025: Locked and Inactive account login', async () => {
-    // Requires dedicated locked and inactive test accounts in UAT Cognito user pool
+  test('TC_LOGIN_021: MFA challenge requires an OTP', async ({ page }) => {
+    const cognito = await mockTotpChallenge(page, 'The OTP code is invalid.');
+    await submitMockLogin(page);
+    await waitForMfaChallenge(page);
+
+    const confirmButton = page.getByRole('button', { name: 'Confirm' });
+    if (await confirmButton.isEnabled()) {
+      await confirmButton.click();
+    }
+
+    expect(cognito.submittedCodes).toEqual([]);
+    await expect(page.getByRole('textbox', { name: /Code/i })).toBeVisible();
+  });
+
+  test('TC_LOGIN_022: MFA challenge rejects an expired OTP', async ({ page }) => {
+    const cognito = await mockTotpChallenge(page, 'The OTP code has expired.');
+    await submitMockLogin(page);
+    const codeInput = await waitForMfaChallenge(page);
+
+    await codeInput.fill('234567');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+
+    await expect(page.getByText(/OTP code has expired/i)).toBeVisible({ timeout: 15_000 });
+    expect(cognito.submittedCodes).toEqual(['234567']);
+  });
+
+  test('TC_LOGIN_023: MFA challenge rejects a reused OTP', async ({ page }) => {
+    const cognito = await mockTotpChallenge(page, 'The OTP code has already been used.');
+    await submitMockLogin(page);
+    const codeInput = await waitForMfaChallenge(page);
+
+    await codeInput.fill('345678');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+
+    await expect(page.getByText(/OTP code has already been used/i)).toBeVisible({ timeout: 15_000 });
+    expect(cognito.submittedCodes).toEqual(['345678']);
+  });
+
+  test('TC_LOGIN_024: Locked account sign-in displays the Cognito lockout error', async ({ page }) => {
+    await mockCognitoLockout(page);
+    await submitMockLogin(page);
+
+    await expect(page.getByText(/account is locked|password attempts exceeded|too many failed attempts/i))
+      .toBeVisible({ timeout: 15_000 });
+  });
+
+  test('TC_LOGIN_025: Disabled account sign-in displays the Cognito error', async ({ page }) => {
+    await mockCognitoDisabledAccount(page);
+    await submitMockLogin(page);
+
+    await expect(page.getByText(/user is disabled|account is disabled/i))
+      .toBeVisible({ timeout: 15_000 });
   });
 });
+
+async function submitMockLogin(page: Page) {
+  await openLoginPage(page);
+  await page.getByPlaceholder('Username').fill('automation@example.invalid');
+  await page.getByPlaceholder('Password').fill('AutomationTest@123');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+async function waitForMfaChallenge(page: Page) {
+  const codeInput = page.getByRole('textbox', { name: /Code/i });
+  await expect(codeInput).toBeVisible({ timeout: 15_000 });
+  return codeInput;
+}
+
+function cognitoHeaders(page: Page) {
+  return {
+    'access-control-allow-origin': new URL(BASE_URL).origin,
+    'access-control-allow-headers': '*',
+    'access-control-allow-methods': 'POST,OPTIONS',
+    'content-type': 'application/x-amz-json-1.1',
+  };
+}
+
+async function mockTotpChallenge(page: Page, responseMessage: string) {
+  const submittedCodes: string[] = [];
+
+  await page.route(/cognito-idp\.[^/]+\.amazonaws\.com/, async (route) => {
+    const request = route.request();
+    const target = request.headers()['x-amz-target'] || '';
+    if (request.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: cognitoHeaders(page) });
+      return;
+    }
+
+    if (target.endsWith('.InitiateAuth')) {
+      await route.fulfill({
+        status: 200,
+        headers: cognitoHeaders(page),
+        body: JSON.stringify({
+          ChallengeName: 'SOFTWARE_TOKEN_MFA',
+          Session: 'automation-mfa-session',
+          ChallengeParameters: {
+            USER_ID_FOR_SRP: 'automation-user',
+          },
+        }),
+      });
+      return;
+    }
+
+    if (target.endsWith('.RespondToAuthChallenge')) {
+      const body = JSON.parse(request.postData() || '{}');
+      const responses = body.ChallengeResponses || {};
+      submittedCodes.push(
+        responses.SOFTWARE_TOKEN_MFA_CODE || responses.SMS_MFA_CODE || ''
+      );
+      await route.fulfill({
+        status: 400,
+        headers: {
+          ...cognitoHeaders(page),
+          'x-amzn-errortype': 'CodeMismatchException:',
+        },
+        body: JSON.stringify({
+          __type: 'CodeMismatchException',
+          message: responseMessage,
+        }),
+      });
+      return;
+    }
+
+    await route.continue();
+  });
+
+  return { submittedCodes };
+}
+
+async function mockCognitoLockout(page: Page) {
+  await page.route(/cognito-idp\.[^/]+\.amazonaws\.com/, async (route) => {
+    const request = route.request();
+    const target = request.headers()['x-amz-target'] || '';
+
+    if (request.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: cognitoHeaders(page) });
+      return;
+    }
+
+    if (target.endsWith('.InitiateAuth')) {
+      await route.fulfill({
+        status: 400,
+        headers: {
+          ...cognitoHeaders(page),
+          'x-amzn-errortype': 'NotAuthorizedException:',
+        },
+        body: JSON.stringify({
+          __type: 'NotAuthorizedException',
+          message: 'Password attempts exceeded. Account is locked.',
+        }),
+      });
+      return;
+    }
+
+    await route.continue();
+  });
+}
+
+async function mockCognitoDisabledAccount(page: Page) {
+  await page.route(/cognito-idp\.[^/]+\.amazonaws\.com/, async (route) => {
+    const request = route.request();
+    const target = request.headers()['x-amz-target'] || '';
+
+    if (request.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: cognitoHeaders(page) });
+      return;
+    }
+
+    if (target.endsWith('.InitiateAuth')) {
+      await route.fulfill({
+        status: 400,
+        headers: {
+          ...cognitoHeaders(page),
+          'x-amzn-errortype': 'NotAuthorizedException:',
+        },
+        body: JSON.stringify({
+          __type: 'NotAuthorizedException',
+          message: 'User is disabled.',
+        }),
+      });
+      return;
+    }
+
+    await route.continue();
+  });
+}

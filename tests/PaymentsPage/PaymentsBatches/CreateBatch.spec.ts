@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../../utils/adminFixture.js';
-import { BASE_URL } from '../../utils/config.js';
+import { BASE_URL, CLIENT } from '../../utils/config.js';
 
 test('create payment batch', async ({ page }) => {
   await page.goto(`${BASE_URL}/payments?tab=payment-batches`);
@@ -10,7 +10,7 @@ test('create payment batch', async ({ page }) => {
   const dialog = page.getByRole('dialog');
 
   await dialog.getByRole('combobox').filter({ hasText: 'Choose a client' }).click();
-  await page.getByRole('option', { name: 'GreenLife Hospitals' }).click();
+  await page.getByRole('option', { name: CLIENT, exact: true }).click();
 
   await dialog.getByRole('combobox').filter({ hasText: 'Choose debit account' }).click();
   await page.getByText(/benepay.*GBP/i).click();

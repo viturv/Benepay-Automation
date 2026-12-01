@@ -3,59 +3,17 @@
 import PDFDocument from 'pdfkit';
 import fs from 'fs';
 import path from 'path';
+import { randomUUID } from 'node:crypto';
+import { CLIENT, SUPPLIER } from './config.js';
 
 export async function generateInvoicePdf() {
-
-
   const invoicesDir = path.join(process.cwd(), 'invoices');
 
-    // create folder if not exists
   if (!fs.existsSync(invoicesDir)) {
     fs.mkdirSync(invoicesDir);
   }
 
-  // =========================
-  // DELETE OLD PDF FILES
-  // =========================
-
-const existingFiles = fs.readdirSync(invoicesDir);
-
-for (const file of existingFiles) {
-
-  if (file.endsWith('.pdf')) {
-
-    const oldFilePath = path.join(invoicesDir, file);
-
-    try {
-
-      fs.unlinkSync(oldFilePath);
-
-      console.log(`Deleted old PDF: ${file}`);
-
-    } catch (error: any) {
-
-      // Ignore locked file errors
-      if (error.code === 'EBUSY') {
-
-        console.log(`Skipped locked file: ${file}`);
-
-      } else {
-
-        throw error;
-      }
-    }
-  }
-}
-
-  // =========================
-  // CREATE NEW PDF
-  // =========================
-
-  const invoiceNumber = `INV-${Date.now()}`;
-
-  if (!fs.existsSync(invoicesDir)) {
-    fs.mkdirSync(invoicesDir);
-  }
+  const invoiceNumber = `INV-${randomUUID()}`;
 
   const filePath = path.join(
     invoicesDir,
@@ -98,11 +56,11 @@ for (const file of existingFiles) {
 
   doc.moveDown();
 
-  doc.text(`Client: GreenLife Hospitals`);
+  doc.text(`Client: ${CLIENT}`);
 
   doc.moveDown();
 
-  doc.text(`Supplier: HealthEquip Solutions Ltd`);
+  doc.text(`Supplier: ${SUPPLIER}`);
 
 
  
