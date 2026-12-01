@@ -2,7 +2,7 @@ import { test, expect } from '../../utils/adminFixture.js';
 import { BASE_URL } from '../../utils/config.js';
 
 test('release first awaiting payment batch', async ({ page }) => {
-  await page.goto(`${BASE_URL}/payment-batches`);
+  await page.goto(`${BASE_URL}/payments?tab=payment-batches`);
 
   await page.getByRole('combobox').nth(1).click();
   await page.getByRole('option', { name: 'Awaiting Release' }).click();

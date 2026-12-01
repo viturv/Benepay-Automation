@@ -3,7 +3,7 @@ import { test, expect } from '../../utils/adminFixture.js';
 import { BASE_URL } from '../../utils/config.js';
 
 test('create payment batch', async ({ page }) => {
-  await page.goto(`${BASE_URL}/payment-batches`);
+  await page.goto(`${BASE_URL}/payments?tab=payment-batches`);
 
   await page.getByRole('button', { name: 'Create Batch' }).click();
 

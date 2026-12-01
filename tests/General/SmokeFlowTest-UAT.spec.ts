@@ -72,7 +72,7 @@ test('Upload invoice + approve invoice + create batch + approve batch + release 
     await approvePendingInvoice(approverPage);
 
     // Admin creates batch
-    await page.goto(`${BASE_URL}/payment-batches`);
+    await page.goto(`${BASE_URL}/payments?tab=payment-batches`);
 
     await page.getByRole('button', { name: 'Create Batch' }).click();
 

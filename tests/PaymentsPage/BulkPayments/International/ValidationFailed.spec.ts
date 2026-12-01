@@ -7,7 +7,7 @@ import type { Page } from "@playwright/test";
 const filePath = path.resolve("BulkFile", "BulkFile.xml");
 
 test("Validation Failed Bulk File", async ({ page }) => {
-  await page.goto(BASE_URL + "/bulk-payments");
+  await page.goto(BASE_URL + "/payments?tab=bulk-payments");
 
   await page.getByRole("button", { name: "Upload File" }).click();
 
@@ -18,7 +18,7 @@ test("Validation Failed Bulk File", async ({ page }) => {
 
   await page.getByRole("option", { name: "GreenLife Hospitals" }).click();
 
-  await page.getByRole("combobox", { name: "Select File Format *" }).click();
+  await page.getByRole("combobox").filter({ hasText: "Select file format..." }).click();
   await page.getByText("International ISO 20022 (XML)").click();
 
   await page

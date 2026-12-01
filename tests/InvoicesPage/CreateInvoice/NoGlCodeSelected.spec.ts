@@ -19,9 +19,7 @@ test('CReating Invoice Without GL Code', async ({ page }) => {
   await page.getByRole('combobox').filter({ hasText: '545' }).click();
   await page.getByRole('option', { name: 'HealthEquip Solutions Ltd' }).click();
   await page.waitForTimeout(1000);
-  await page.getByRole('textbox', { name: 'Enter item description' }).click();
-  await page.getByRole('textbox', { name: 'Enter item description' }).fill('Sample');
-  await page.getByPlaceholder('Enter item description').fill('Test Item');
+  await page.getByPlaceholder('Description...').fill('Test Item');
   await page.locator('tr').locator('input').nth(1).fill('100');
   await page.locator('input[value="1"]').fill('2');
   const TaxDropdown = page

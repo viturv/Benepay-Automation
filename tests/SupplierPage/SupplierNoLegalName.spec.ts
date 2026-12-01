@@ -21,7 +21,7 @@ test('Supplier no legal name ', async ({  page,
   await page.goto(BASE_URL + '/suppliers');
 
   // await page.getByRole('link', { name: 'Suppliers' }).click();
-  await page.getByRole('button', { name: 'Edit' }).first().click();
+  await page.getByRole('button', { name: /View \/ Edit|Edit/i }).first().click();
   await page.getByRole('textbox', { name: 'Legal Name *' }).click();
   await page.getByRole('textbox', { name: 'Legal Name *' }).fill('');
   await page.getByRole('button', { name: 'Next' }).click();

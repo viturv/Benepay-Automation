@@ -32,7 +32,7 @@ test('edit supplier and add bank account', async ({  page,
   // await page.getByRole('link', { name: 'Suppliers' }).click();
 
   // Open Edit dialog for the 3rd supplier
-  await page.getByRole('button', { name: 'Edit' }).nth(0).click();
+  await page.getByRole('button', { name: /View \/ Edit|Edit/i }).first().click();
 
 //   const supplierRow = page.locator('tr').filter({
 //   has: page.getByText('545')

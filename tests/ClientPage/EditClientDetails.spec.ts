@@ -90,7 +90,7 @@ test.describe('Client Debtors', () => {
     });
 
     await expect(clientRow).toBeVisible({ timeout: 30_000 });
-    await clientRow.getByRole('button', { name: 'Edit' }).click();
+    await clientRow.getByRole('button', { name: 'View / Edit' }).first().click();
 
     await expect(
       page.getByRole('heading', { name: /Edit Debtor\/Client/i })

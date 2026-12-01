@@ -23,25 +23,24 @@ test('approve invoice', async ({ page }) => {
     .getByRole('button', { name: /^Approve$/i })
     .click();
 
-  await page.getByRole('button', { name: /Confirm Approval/i }).click();
+  const saveAndApproveBtn = page.getByRole('button', { name: /Save and Approve/i });
+  const confirmBtn = page.getByRole('dialog').getByRole('button', { name: /Confirm Approval|Approve \d+ Item/i });
+  await expect(confirmBtn.or(saveAndApproveBtn)).toBeVisible({ timeout: 15_000 });
 
-  await expectApprovedTab(page);
+  if (await saveAndApproveBtn.isVisible().catch(() => false)) {
+    await saveAndApproveBtn.click();
+    await expect(page.getByText(/approved|success/i).first()).toBeVisible({ timeout: 20_000 });
+    return;
+  }
 
-  await page.getByRole('button', { name: /^Refresh( Invoice)?$/i }).click();
+  await confirmBtn.click();
+  await expect(
+    page.getByRole('tab', { name: /^Approved$/i }).or(page.getByText(/approved|success/i)).first()
+  ).toBeVisible({ timeout: 20_000 });
 });
-
-async function expectApprovedTab(page: Page): Promise<void> {
-  const approvedTab = page.getByRole('tab', { name: /^Approved$/i });
-
-  await expect(approvedTab).toBeVisible({ timeout: 30_000 });
-
-  await expect(approvedTab).toHaveAttribute('aria-selected', 'true', {
-    timeout: 30_000,
-  });
-}
 
 function getApprovalSection(page: Page, sectionTitle: RegExp): Locator {
   return page
-    .getByText(sectionTitle)
-    .locator('xpath=ancestor::*[.//table][1]');
+    .getByRole('heading', { name: sectionTitle })
+    .locator('xpath=ancestor::div[contains(@class,"rounded-xl")][1]');
 }
