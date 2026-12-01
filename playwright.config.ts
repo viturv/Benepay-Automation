@@ -23,7 +23,8 @@ export default defineConfig({
   }], 
   ['json', {
       outputFile: 'test-results/results.json'
-  }]
+  }],
+  ['./tests/utils/excelReporter.ts']
 ],
   use: {
     trace: 'on-first-retry',
